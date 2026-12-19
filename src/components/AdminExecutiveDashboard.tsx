@@ -429,7 +429,9 @@ export const AdminExecutiveDashboard: React.FC = () => {
                   <Percent className="w-4 h-4 text-blue-500" />
                 </div>
                 <div className="text-2xl sm:text-3xl font-black font-mono text-blue-600 dark:text-blue-400">
-                  ₹{(stats.platform_revenue / 100000).toFixed(2)} Lakh
+                  {stats.platform_revenue >= 100000
+                    ? `₹${(stats.platform_revenue / 100000).toFixed(2)} Lakh`
+                    : `₹${stats.platform_revenue.toLocaleString("en-IN")}`}
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">₹{stats.platform_revenue.toLocaleString("en-IN")}</p>
               </div>
@@ -471,7 +473,9 @@ export const AdminExecutiveDashboard: React.FC = () => {
                   <XCircle className="w-4 h-4 text-rose-500" />
                 </div>
                 <div className="text-2xl sm:text-3xl font-black font-mono text-slate-900 dark:text-white">
-                  ₹{(stats.refund_amount / 100000).toFixed(2)} Lakh
+                  {stats.refund_amount >= 100000
+                    ? `₹${(stats.refund_amount / 100000).toFixed(2)} Lakh`
+                    : `₹${stats.refund_amount.toLocaleString("en-IN")}`}
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Settled to verified buyer accounts</p>
               </div>
@@ -495,7 +499,9 @@ export const AdminExecutiveDashboard: React.FC = () => {
                   <TrendingUp className="w-4 h-4 text-emerald-600" />
                 </div>
                 <div className="text-2xl sm:text-3xl font-black font-mono text-emerald-700 dark:text-emerald-400">
-                  ₹{(stats.monthly_revenue / 100000).toFixed(2)} Lakh
+                  {stats.monthly_revenue >= 100000
+                    ? `₹${(stats.monthly_revenue / 100000).toFixed(2)} Lakh`
+                    : `₹${stats.monthly_revenue.toLocaleString("en-IN")}`}
                 </div>
                 <p className="text-[11px] text-emerald-600/80 dark:text-emerald-400/80 font-mono">₹{stats.monthly_revenue.toLocaleString("en-IN")} Run-Rate</p>
               </div>
