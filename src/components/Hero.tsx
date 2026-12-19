@@ -1,5 +1,6 @@
-import React from 'react';
-import { Shield, Lock, Handshake, CheckCircle2, ArrowRight, Truck, CircleDot } from 'lucide-react';
+import React, { useState } from 'react';
+import { Shield, Lock, Handshake, CheckCircle2, ArrowRight, Truck, CircleDot, Search } from 'lucide-react';
+import { PublicSupplierSearchModal } from './PublicSupplierSearchModal';
 
 export interface HeroProps {
   onOpenRole?: (role: 'buyer' | 'supplier') => void;
@@ -8,6 +9,8 @@ export interface HeroProps {
 }
 
 export const Hero: React.FC<HeroProps> = ({ onOpenRole, onOpenDashboard }) => {
+  const [supplierSearchOpen, setSupplierSearchOpen] = useState(false);
+
   const handleBuyerClick = () => {
     if (onOpenRole) onOpenRole('buyer');
     else if (onOpenDashboard) onOpenDashboard();
@@ -143,6 +146,16 @@ export const Hero: React.FC<HeroProps> = ({ onOpenRole, onOpenDashboard }) => {
                   <CircleDot className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                   <span>Double-approval state locks invoice parameters.</span>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSupplierSearchOpen(true)}
+                  className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20 hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer"
+                >
+                  <Search className="w-4 h-4" />
+                  <span>Search Registered Supplier</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
               </div>
 
             </div>
@@ -150,6 +163,11 @@ export const Hero: React.FC<HeroProps> = ({ onOpenRole, onOpenDashboard }) => {
 
         </div>
       </div>
+
+      <PublicSupplierSearchModal
+        isOpen={supplierSearchOpen}
+        onClose={() => setSupplierSearchOpen(false)}
+      />
     </section>
   );
 };

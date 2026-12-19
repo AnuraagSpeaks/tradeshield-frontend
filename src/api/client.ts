@@ -940,3 +940,63 @@ export async function lookupGSTIN(gstin: string): Promise<GSTVerificationResult>
   return json.data;
 }
 
+// -------------------------------------------------------------
+// Public Supplier Directory Search (Basic Info Only)
+// -------------------------------------------------------------
+
+export interface PublicSupplierProfile {
+  id: string;
+  business_name: string;
+  contact_person: string;
+  email: string;
+  city: string;
+  state?: string;
+  gst?: string;
+  category?: string;
+  verified: boolean;
+}
+
+export async function fetchPublicSuppliers(query = ""): Promise<PublicSupplierProfile[]> {
+  const trimmed = query.trim();
+  const params = new URLSearchParams({ role: "supplier" });
+  if (trimmed) {
+    params.set("q", trimmed);
+  }
+  const res = await fetch(`${API_BASE}/directory?${params.toString()}`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(json.error || json.message || "Unable to load supplier directory");
+  }
+
+  const rawList: any[] = Array.isArray(json.data) ? json.data : [];
+  const seen = new Set<string>();
+  const results: PublicSupplierProfile[] = [];
+
+  for (const item of rawList) {
+    const businessName = String(item.business_name || item.company_name || "").trim();
+    const email = String(item.email || "").trim();
+    if (!businessName && !email) continue;
+
+    const dedupeKey = `${businessName.toLowerCase()}|${email.toLowerCase()}`;
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+
+    results.push({
+      id: String(item.id || dedupeKey),
+      business_name: businessName || "Registered Supplier",
+      contact_person: String(item.contact_person || item.full_name || "").trim(),
+      email,
+      city: String(item.city || "").trim(),
+      state: String(item.state || "").trim() || undefined,
+      gst: String(item.gst || item.gstin || "").trim() || undefined,
+      category: String(item.category || "").trim() || undefined,
+      verified: Boolean(item.verified || item.is_verified),
+    });
+  }
+
+  return results;
+}
+
