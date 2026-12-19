@@ -295,11 +295,20 @@ export const PlanCheckoutModal: React.FC<PlanCheckoutModalProps> = ({
         },
         handler: async function (response: any) {
           try {
-            // 4. Verify payment signature on backend
+            // 4. Verify payment signature on backend & record membership purchase
             const verifyResult = await verifyRazorpayPayment({
               order_id: response.razorpay_order_id || orderData.order_id,
               payment_id: response.razorpay_payment_id,
               signature: response.razorpay_signature,
+              plan_id: currentPlan.id,
+              plan_name: currentPlan.name,
+              billing_cycle: billingCycle,
+              email: email.trim(),
+              business_name: companyName.trim(),
+              contact_person: contactPerson.trim(),
+              mobile: phone.trim(),
+              gstin: gstin.trim(),
+              role: currentPlan.category === "Buyer Plan" ? "buyer" : "supplier",
             });
 
             if (verifyResult.success) {

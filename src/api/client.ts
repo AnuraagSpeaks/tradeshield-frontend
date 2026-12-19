@@ -504,28 +504,29 @@ export async function fetchAdminStats(): Promise<AdminBusinessHealthStats> {
     if (!res.ok) throw new Error("API error");
     const json = await res.json();
     return json.data;
-  } catch {
+  } catch (err) {
+    console.error("Failed to load admin stats:", err);
     return {
-      total_buyers: 1280,
-      total_suppliers: 645,
-      active_users: 1850,
-      new_registrations_today: 18,
-      new_registrations_week: 114,
-      new_registrations_month: 492,
-      kyc_pending: 14,
-      kyc_approved: 1885,
-      kyc_rejected: 26,
-      total_payment_proposals: 3420,
-      pending_proposals: 38,
-      approved_proposals: 3290,
-      disputed_transactions: 12,
-      failed_transactions: 4,
-      platform_revenue: 1845000,
-      membership_revenue: 1248000,
-      refund_amount: 420000,
-      pending_settlements: 1850000,
-      today_collection: 245000,
-      monthly_revenue: 3093000,
+      total_buyers: 0,
+      total_suppliers: 0,
+      active_users: 0,
+      new_registrations_today: 0,
+      new_registrations_week: 0,
+      new_registrations_month: 0,
+      kyc_pending: 0,
+      kyc_approved: 0,
+      kyc_rejected: 0,
+      total_payment_proposals: 0,
+      pending_proposals: 0,
+      approved_proposals: 0,
+      disputed_transactions: 0,
+      failed_transactions: 0,
+      platform_revenue: 0,
+      membership_revenue: 0,
+      refund_amount: 0,
+      pending_settlements: 0,
+      today_collection: 0,
+      monthly_revenue: 0,
     };
   }
 }
@@ -893,6 +894,15 @@ export interface VerifyPaymentPayload {
   order_id: string;
   payment_id: string;
   signature: string;
+  plan_id?: string;
+  plan_name?: string;
+  billing_cycle?: string;
+  email?: string;
+  business_name?: string;
+  contact_person?: string;
+  mobile?: string;
+  gstin?: string;
+  role?: string;
 }
 
 export async function verifyRazorpayPayment(payload: VerifyPaymentPayload): Promise<{ success: boolean; message: string }> {

@@ -278,7 +278,9 @@ export const AdminExecutiveDashboard: React.FC = () => {
                 <div className="text-2xl sm:text-3xl font-black font-mono text-slate-900 dark:text-white">
                   {stats.total_buyers.toLocaleString("en-IN")}
                 </div>
-                <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">+14% this month</p>
+                <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                  {buyers.filter((b) => b.account_status === "Active").length} Active Buyers
+                </p>
               </div>
 
               {/* Total Suppliers */}
@@ -290,7 +292,9 @@ export const AdminExecutiveDashboard: React.FC = () => {
                 <div className="text-2xl sm:text-3xl font-black font-mono text-slate-900 dark:text-white">
                   {stats.total_suppliers.toLocaleString("en-IN")}
                 </div>
-                <p className="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold">645 Active Sellers</p>
+                <p className="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold">
+                  {suppliers.filter((s) => s.account_status === "Active").length} Active Sellers
+                </p>
               </div>
 
               {/* Active Users */}
@@ -302,7 +306,11 @@ export const AdminExecutiveDashboard: React.FC = () => {
                 <div className="text-2xl sm:text-3xl font-black font-mono text-slate-900 dark:text-white">
                   {stats.active_users.toLocaleString("en-IN")}
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">96.1% retention rate</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {(stats.total_buyers + stats.total_suppliers) > 0
+                    ? `${((stats.active_users / (stats.total_buyers + stats.total_suppliers)) * 100).toFixed(1)}% active accounts`
+                    : "No accounts yet"}
+                </p>
               </div>
 
               {/* New Registrations */}
@@ -357,7 +365,11 @@ export const AdminExecutiveDashboard: React.FC = () => {
                 <div className="text-2xl sm:text-3xl font-black font-mono text-rose-600 dark:text-rose-400">
                   {stats.disputed_transactions}
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">0.35% dispute rate (Benchmark &lt; 1%)</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {stats.total_payment_proposals > 0
+                    ? `${((stats.disputed_transactions / stats.total_payment_proposals) * 100).toFixed(1)}% dispute rate`
+                    : "No proposals yet"}
+                </p>
               </div>
 
               {/* Failed Transactions */}
@@ -369,7 +381,9 @@ export const AdminExecutiveDashboard: React.FC = () => {
                 <div className="text-2xl sm:text-3xl font-black font-mono text-slate-900 dark:text-white">
                   {stats.failed_transactions}
                 </div>
-                <p className="text-[11px] text-emerald-500 font-bold">99.9% Gateway Uptime</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {stats.failed_transactions === 0 ? "No failed payments logged" : "Requires review"}
+                </p>
               </div>
 
               {/* Platform Revenue */}
@@ -395,7 +409,9 @@ export const AdminExecutiveDashboard: React.FC = () => {
                     ? `₹${(stats.membership_revenue / 100000).toFixed(2)} Lakh` 
                     : `₹${stats.membership_revenue.toLocaleString("en-IN")}`}
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">Growth, Business & Enterprise</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                  {suppliers.filter((s) => ["Growth Plan", "Growth", "Business Plan", "Business", "Enterprise Plan", "Enterprise"].includes(s.supplier_plan)).length} Paid Supplier Plans
+                </p>
               </div>
 
               {/* Pending Settlements */}
@@ -433,7 +449,7 @@ export const AdminExecutiveDashboard: React.FC = () => {
                 <div className="text-2xl sm:text-3xl font-black font-mono text-blue-700 dark:text-blue-300">
                   ₹{stats.today_collection.toLocaleString("en-IN")}
                 </div>
-                <p className="text-[11px] text-blue-600/80 dark:text-blue-400/80">Real-time escrow inbound inflows</p>
+                <p className="text-[11px] text-blue-600/80 dark:text-blue-400/80">Escrow & verified membership inflows</p>
               </div>
 
               {/* Monthly Revenue */}
