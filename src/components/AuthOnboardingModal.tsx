@@ -633,14 +633,14 @@ export const AuthOnboardingModal: React.FC<AuthModalProps> = ({
                             setPan(val.substring(2, 12));
                           }
                         }}
-                        placeholder="E.g., 07AAAAA1111A1ZA"
-                        className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-xs text-slate-900 dark:text-white uppercase focus:border-blue-500 focus:outline-none"
+                        placeholder="Enter 15-digit GSTIN or PAN"
+                        className="min-w-0 flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-xs text-slate-900 dark:text-white uppercase focus:border-blue-500 focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={handleOpenGovtGst}
                         disabled={!gstin}
-                        className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 shrink-0 shadow-sm disabled:opacity-50"
+                        className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap shadow-sm disabled:opacity-50"
                         title="Copies entered GSTIN to clipboard and opens the official taxpayer search on services.gst.gov.in"
                       >
                         <Copy className="w-3.5 h-3.5" />
