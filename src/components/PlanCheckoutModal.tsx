@@ -13,14 +13,18 @@ import {
   Zap,
   AlertCircle,
   ExternalLink,
-  Copy
+  Copy,
+  Mail,
+  Loader2
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { 
   verifyGSTIN, 
   lookupGSTIN, 
   createRazorpayOrder, 
-  verifyRazorpayPayment 
+  verifyRazorpayPayment,
+  sendEmailOTP,
+  verifyEmailOTP
 } from "../api/client";
 import { generateAndDownloadGSTInvoice } from "../utils/invoiceGenerator";
 import { openOfficialGSTPortal } from "../utils/gstHelper";
@@ -164,6 +168,22 @@ export const PlanCheckoutModal: React.FC<PlanCheckoutModalProps> = ({
   const [gstToast, setGstToast] = useState("");
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [accountPassword, setAccountPassword] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpSending, setOtpSending] = useState(false);
+  const [otpVerifying, setOtpVerifying] = useState(false);
+  const [isEmailVerified, setIsEmailVerified] = useState(false);
+  const [otpMsg, setOtpMsg] = useState("");
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const t = setInterval(() => {
+      setResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(t);
+  }, [resendCooldown]);
 
   useEffect(() => {
     if (initialPlanId) {
@@ -219,8 +239,56 @@ export const PlanCheckoutModal: React.FC<PlanCheckoutModalProps> = ({
     }
   };
 
+  const handleSendCheckoutOTP = async () => {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes("@")) {
+      setErrorMsg("Please enter a valid Email ID before requesting an OTP.");
+      return;
+    }
+    setOtpSending(true);
+    setErrorMsg("");
+    setOtpMsg("");
+    try {
+      const res = await sendEmailOTP(cleanEmail, "register");
+      if (res.success) {
+        setOtpSent(true);
+        setIsEmailVerified(false);
+        setOtpCode("");
+        setResendCooldown(45);
+        setOtpMsg(`6-digit OTP sent to ${cleanEmail}. Check your inbox.`);
+      } else {
+        setErrorMsg(res.message || "Failed to send OTP. Please check your email ID.");
+      }
+    } finally {
+      setOtpSending(false);
+    }
+  };
+
+  const handleVerifyCheckoutOTP = async () => {
+    const cleanEmail = email.trim().toLowerCase();
+    if (otpCode.trim().length !== 6) {
+      setErrorMsg("Please enter the 6-digit OTP sent to your email.");
+      return;
+    }
+    setOtpVerifying(true);
+    setErrorMsg("");
+    try {
+      const res = await verifyEmailOTP(cleanEmail, otpCode.trim(), "register");
+      if (res.success) {
+        setIsEmailVerified(true);
+        setOtpMsg("Email verified successfully. You can now proceed to payment.");
+      } else {
+        setIsEmailVerified(false);
+        setErrorMsg(res.message || "Invalid or expired OTP. Please try again.");
+      }
+    } finally {
+      setOtpVerifying(false);
+    }
+  };
+
   const handleProceedToPayment = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg("");
     if (!companyName.trim() || !email.trim() || !phone.trim()) {
       setErrorMsg("Please provide all required business identity details (Firm Name, Email, and Phone).");
       return;
@@ -230,24 +298,40 @@ export const PlanCheckoutModal: React.FC<PlanCheckoutModalProps> = ({
     const generatedSubId = "PSX-SUB-" + Math.floor(100000 + Math.random() * 900000);
     setSubId(generatedSubId);
 
-    // Initial plan tier: free tier unless this is a zero-price plan
-    const initialPlanTier: "buyer_free" | "growth" | "business" | "enterprise" = currentPlan.priceMonthly === 0 
-      ? (currentPlan.id as "buyer_free" | "growth" | "business" | "enterprise")
-      : (user?.plan_tier || (role === "buyer" ? "buyer_free" : "growth"));
+    // If user is not logged in yet, enforce OTP email verification + user-chosen password before payment
+    if (!user) {
+      if (!isEmailVerified) {
+        setErrorMsg("Please verify your Email ID with the 6-digit OTP before proceeding.");
+        return;
+      }
+      if (accountPassword.trim().length < 6) {
+        setErrorMsg("Please create an account password of at least 6 characters.");
+        return;
+      }
 
-    // Register / save initial auth state without premature upgrade
-    await register({
-      business_name: companyName,
-      contact_person: contactPerson || "Authorized Signatory",
-      designation: designation,
-      email: email,
-      mobile: phone,
-      gst: gstin || "27AAAAA1111A1ZA",
-      city: city,
-      role: role,
-      plan_tier: initialPlanTier,
-      pass_id: generatedSubId,
-    });
+      const initialPlanTier: "buyer_free" | "growth" | "business" | "enterprise" = currentPlan.priceMonthly === 0
+        ? (currentPlan.id as "buyer_free" | "growth" | "business" | "enterprise")
+        : (role === "buyer" ? "buyer_free" : "growth");
+
+      const regRes = await register({
+        business_name: companyName.trim(),
+        contact_person: contactPerson.trim() || companyName.trim(),
+        designation: designation,
+        email: email.trim().toLowerCase(),
+        password: accountPassword.trim(),
+        mobile: phone.trim(),
+        gst: gstin.trim(),
+        city: city,
+        role: role,
+        plan_tier: initialPlanTier,
+        pass_id: generatedSubId,
+      });
+
+      if (!regRes.success) {
+        setErrorMsg(regRes.message || "Registration failed. Please verify your email and try again.");
+        return;
+      }
+    }
 
     if (currentPlan.priceMonthly === 0) {
       setStep("success");
@@ -286,9 +370,9 @@ export const PlanCheckoutModal: React.FC<PlanCheckoutModalProps> = ({
         image: "https://cdn-icons-png.flaticon.com/512/9294/9294439.png",
         order_id: orderData.order_id,
         prefill: {
-          name: contactPerson || companyName || "B2B Merchant",
-          email: email || "accounts@company.com",
-          contact: phone || "9876543210",
+          name: contactPerson || companyName,
+          email: email.trim(),
+          contact: phone.trim(),
         },
         theme: {
           color: "#2563EB",
@@ -598,9 +682,18 @@ export const PlanCheckoutModal: React.FC<PlanCheckoutModalProps> = ({
                       type="email"
                       required
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      disabled={Boolean(user)}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (isEmailVerified || otpSent) {
+                          setIsEmailVerified(false);
+                          setOtpSent(false);
+                          setOtpCode("");
+                          setOtpMsg("");
+                        }
+                      }}
                       placeholder="Enter email ID"
-                      className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-xs focus:border-blue-500 focus:outline-none"
+                      className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-xs focus:border-blue-500 focus:outline-none disabled:opacity-60"
                     />
                   </div>
 
@@ -617,6 +710,102 @@ export const PlanCheckoutModal: React.FC<PlanCheckoutModalProps> = ({
                     />
                   </div>
                 </div>
+
+                {/* Mandatory Email OTP Verification & Account Password for new signups */}
+                {!user && (
+                  <div className="p-4 rounded-2xl bg-blue-50/60 dark:bg-slate-950 border border-blue-200 dark:border-blue-500/30 space-y-3.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
+                        <Mail className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                        <span>Verify Email ID & Set Account Password *</span>
+                      </div>
+                      {isEmailVerified && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold">
+                          <CheckCircle2 className="w-3 h-3" /> Email Verified
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Create Account Password (min 6 chars) *</label>
+                      <input
+                        type="password"
+                        required
+                        minLength={6}
+                        autoComplete="new-password"
+                        value={accountPassword}
+                        onChange={(e) => setAccountPassword(e.target.value)}
+                        placeholder="Enter a strong password"
+                        className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:border-blue-500 focus:outline-none"
+                      />
+                    </div>
+
+                    {!isEmailVerified && (
+                      <div className="space-y-2.5">
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <button
+                            type="button"
+                            disabled={otpSending || resendCooldown > 0 || !email.trim()}
+                            onClick={handleSendCheckoutOTP}
+                            className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50 whitespace-nowrap"
+                          >
+                            {otpSending ? (
+                              <>
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                <span>Sending OTP...</span>
+                              </>
+                            ) : (
+                              <span>
+                                {otpSent
+                                  ? resendCooldown > 0
+                                    ? `Resend OTP in ${resendCooldown}s`
+                                    : "Resend OTP"
+                                  : "Send Verification OTP"}
+                              </span>
+                            )}
+                          </button>
+
+                          {otpSent && (
+                            <>
+                              <input
+                                type="text"
+                                maxLength={6}
+                                value={otpCode}
+                                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                                placeholder="Enter 6-digit OTP"
+                                className="min-w-0 flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-xs tracking-widest focus:border-blue-500 focus:outline-none"
+                              />
+                              <button
+                                type="button"
+                                disabled={otpVerifying || otpCode.length !== 6}
+                                onClick={handleVerifyCheckoutOTP}
+                                className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50 whitespace-nowrap"
+                              >
+                                {otpVerifying ? (
+                                  <>
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    <span>Verifying...</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Check className="w-3.5 h-3.5" />
+                                    <span>Verify OTP</span>
+                                  </>
+                                )}
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {otpMsg && (
+                      <p className={`text-[11px] font-medium ${isEmailVerified ? "text-emerald-700 dark:text-emerald-400" : "text-blue-700 dark:text-blue-300"}`}>
+                        {otpMsg}
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 {/* Price Breakdown */}
                 <div className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
@@ -638,8 +827,8 @@ export const PlanCheckoutModal: React.FC<PlanCheckoutModalProps> = ({
 
                 <button
                   type="submit"
-                  disabled={isProcessingPayment}
-                  className="w-full py-4 rounded-xl bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 disabled:opacity-60 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-xl shadow-blue-500/25 transition-all cursor-pointer active:scale-[0.99]"
+                  disabled={isProcessingPayment || (!user && (!isEmailVerified || accountPassword.trim().length < 6))}
+                  className="w-full py-4 rounded-xl bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-xl shadow-blue-500/25 transition-all cursor-pointer active:scale-[0.99]"
                 >
                   {isProcessingPayment ? (
                     <>
