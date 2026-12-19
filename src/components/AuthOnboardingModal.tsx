@@ -9,7 +9,6 @@ import {
   Phone,
   Lock,
   ArrowRight,
-  Sparkles,
   Check,
   AlertCircle,
   KeyRound,
@@ -96,16 +95,8 @@ export const AuthOnboardingModal: React.FC<AuthModalProps> = ({
       setOtpCode("");
       setActivatedPass(null);
       if (targetMode === "login") {
-        if (initialRole === "admin") {
-          setEmail("");
-          setPassword("");
-        } else if (initialRole === "supplier") {
-          setEmail("sales@bharatcastings.com");
-          setPassword("Bharat@Shield2026");
-        } else {
-          setEmail("procurement@apexauto.in");
-          setPassword("Apex@Shield2026");
-        }
+        setEmail("");
+        setPassword("");
       }
     }
   }, [isOpen, initialMode, initialRole]);
@@ -315,46 +306,6 @@ export const AuthOnboardingModal: React.FC<AuthModalProps> = ({
     }
   };
 
-  const handleQuickFillCredentials = (targetRole: "buyer" | "supplier") => {
-    if (targetRole === "buyer") {
-      setEmail("procurement@apexauto.in");
-      setPassword("Apex@Shield2026");
-    } else {
-      setEmail("sales@bharatcastings.com");
-      setPassword("Bharat@Shield2026");
-    }
-    setErrorMsg("");
-  };
-
-  const handleFillDemoData = (targetRole: "buyer" | "supplier") => {
-    setRole(targetRole);
-    if (targetRole === "buyer") {
-      setBusinessName("Rawat Handlooms & Textiles Pvt Ltd");
-      setContactPerson("Amit Rawat");
-      setDesignation("Head of Procurement");
-      setEmail("procurement@rawathandlooms.in");
-      setPhone("9876543210");
-      setGstin("07AAAAA1111A1ZA");
-      setPan("AAAAA1111A");
-      setCity("New Delhi");
-      setState("Delhi");
-      setCategory("Textiles, Fabrics & Garments");
-      setPassword("Rawat@Shield2026");
-    } else {
-      setBusinessName("Bharat Precision Castings Ltd");
-      setContactPerson("Rajesh Singhania");
-      setDesignation("Managing Director");
-      setEmail("sales@bharatcastings.com");
-      setPhone("9898123456");
-      setGstin("24AABCB5678B1Z2");
-      setPan("AABCB5678B");
-      setCity("Vadodara");
-      setState("Gujarat");
-      setCategory("Heavy Engineering & Metal Castings");
-      setPassword("Bharat@Shield2026");
-    }
-  };
-
   return (
     <div className="fixed inset-0 z-50 bg-black/70 dark:bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
@@ -486,7 +437,7 @@ export const AuthOnboardingModal: React.FC<AuthModalProps> = ({
             /* 1. SIGN IN VIEW */
             <div className="space-y-6">
               {/* Credentials / Security Banner */}
-              {role === "admin" ? (
+              {role === "admin" && (
                 <div className="p-4 rounded-2xl bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-500/30 space-y-2">
                   <div className="flex items-center gap-2 text-xs font-bold text-purple-900 dark:text-purple-300">
                     <Lock className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
@@ -496,40 +447,10 @@ export const AuthOnboardingModal: React.FC<AuthModalProps> = ({
                     Access to the PayShield Admin & Escrow Clearing Desk requires cryptographic executive credentials. Enter your authorized administrator email and security password to proceed.
                   </p>
                 </div>
-              ) : (
-                <div className="p-4 rounded-2xl bg-blue-50/70 dark:bg-slate-950 border border-blue-200 dark:border-blue-500/20 space-y-2.5">
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
-                    <span className="flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-emerald-400" />
-                      <span>Quick Test Login (1-Click Fill):</span>
-                    </span>
-                    <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">Pre-Configured</span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleQuickFillCredentials("buyer")}
-                      className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 text-left transition-all cursor-pointer group shadow-sm hover:shadow"
-                    >
-                      <div className="text-[10px] font-bold text-blue-600 dark:text-blue-400 font-mono">BUYER (APEX AUTO)</div>
-                      <div className="text-[11px] font-medium text-slate-700 dark:text-slate-300 truncate">procurement@apexauto.in</div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleQuickFillCredentials("supplier")}
-                      className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 text-left transition-all cursor-pointer group shadow-sm hover:shadow"
-                    >
-                      <div className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 font-mono">SUPPLIER (BHARAT)</div>
-                      <div className="text-[11px] font-medium text-slate-700 dark:text-slate-300 truncate">sales@bharatcastings.com</div>
-                    </button>
-                  </div>
-                </div>
               )}
 
               {/* Sign In Form */}
-              <form onSubmit={handleLoginSubmit} className="space-y-4">
+              <form onSubmit={handleLoginSubmit} autoComplete="off" className="space-y-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     {role === "admin" ? "Authorized Administrator Email *" : "Registered Business Email *"}
@@ -537,9 +458,10 @@ export const AuthOnboardingModal: React.FC<AuthModalProps> = ({
                   <input
                     type="email"
                     required
+                    autoComplete="off"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder={role === "admin" ? "admin@payshieldx.in" : "E.g., procurement@apexauto.in"}
+                    placeholder={role === "admin" ? "Enter administrator email" : "Enter your registered business email"}
                     className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none font-mono"
                   />
                 </div>
@@ -564,6 +486,7 @@ export const AuthOnboardingModal: React.FC<AuthModalProps> = ({
                   <input
                     type="password"
                     required
+                    autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
@@ -684,18 +607,6 @@ export const AuthOnboardingModal: React.FC<AuthModalProps> = ({
                       </div>
                     </button>
                   </div>
-
-                  {/* Quick Demo Pre-fill helper */}
-                  <div className="flex items-center justify-between pt-1">
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">Need sample test data?</span>
-                    <button
-                      type="button"
-                      onClick={() => handleFillDemoData(role === "supplier" ? "supplier" : "buyer")}
-                      className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer flex items-center gap-1"
-                    >
-                      <Sparkles className="w-3 h-3" /> Auto-fill {role === "supplier" ? "Supplier" : "Buyer"} Profile
-                    </button>
-                  </div>
                 </div>
 
                 {/* Company Legal Information */}
@@ -757,7 +668,7 @@ export const AuthOnboardingModal: React.FC<AuthModalProps> = ({
                         required
                         value={businessName}
                         onChange={(e) => setBusinessName(e.target.value)}
-                        placeholder="E.g., Rawat Handlooms Ltd"
+                        placeholder="Enter registered business name"
                         className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                       />
                     </div>
@@ -821,7 +732,7 @@ export const AuthOnboardingModal: React.FC<AuthModalProps> = ({
                         required
                         value={contactPerson}
                         onChange={(e) => setContactPerson(e.target.value)}
-                        placeholder="E.g., Vikram Malhotra"
+                        placeholder="Enter full name"
                         className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                       />
                     </div>
@@ -937,20 +848,9 @@ export const AuthOnboardingModal: React.FC<AuthModalProps> = ({
                     maxLength={6}
                     value={otpCode}
                     onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
-                    placeholder="849201"
+                    placeholder="••••••"
                     className="w-full text-center tracking-[8px] font-mono text-2xl font-black py-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   />
-                </div>
-
-                {/* Quick Test Demo Autofill */}
-                <div className="p-2.5 rounded-xl bg-blue-50 dark:bg-slate-950 border border-blue-200 dark:border-slate-800 text-center">
-                  <button
-                    type="button"
-                    onClick={() => setOtpCode("849201")}
-                    className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center justify-center gap-1 mx-auto cursor-pointer"
-                  >
-                    <Sparkles className="w-3 h-3" /> Auto-fill Demo Test Code (849201)
-                  </button>
                 </div>
 
                 <button
@@ -1013,7 +913,7 @@ export const AuthOnboardingModal: React.FC<AuthModalProps> = ({
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="E.g., procurement@apexauto.in"
+                    placeholder="Enter your registered business email"
                     className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none font-mono"
                   />
                 </div>
@@ -1066,23 +966,14 @@ export const AuthOnboardingModal: React.FC<AuthModalProps> = ({
 
               <form onSubmit={handleExecutePasswordReset} className="space-y-4">
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">6-Digit Reset PIN *</label>
-                    <button
-                      type="button"
-                      onClick={() => setOtpCode("849201")}
-                      className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
-                    >
-                      Demo PIN (849201)
-                    </button>
-                  </div>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">6-Digit Reset PIN *</label>
                   <input
                     type="text"
                     required
                     maxLength={6}
                     value={otpCode}
                     onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
-                    placeholder="E.g., 849201"
+                    placeholder="Enter 6-digit reset PIN"
                     className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white font-mono tracking-widest focus:border-amber-500 focus:outline-none"
                   />
                 </div>

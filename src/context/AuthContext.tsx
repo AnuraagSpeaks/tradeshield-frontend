@@ -8,7 +8,6 @@ interface AuthContextType {
   register: (userData: Partial<User>) => Promise<{ success: boolean; message?: string; user?: User }>;
   logout: () => void;
   updateUser: (data: Partial<User>) => void;
-  demoLogin: (role: "buyer" | "supplier") => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -16,43 +15,6 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api/v1";
 
 const STORAGE_KEY = "payshield_auth_user";
-
-const DEMO_ACCOUNTS: Record<string, User> = {
-  buyer: {
-    id: "user_buyer_1",
-    email: "procurement@apexauto.in",
-    business_name: "Apex Auto Components Pvt Ltd",
-    contact_person: "Vikram Malhotra",
-    designation: "Head of Procurement",
-    gst: "27AAACA1234A1Z5",
-    pan: "AAACA1234A",
-    mobile: "9820123456",
-    city: "Pune",
-    state: "Maharashtra",
-    category: "Automotive & Heavy Engineering",
-    role: "buyer",
-    plan_tier: "buyer_free",
-    pass_id: "PSX-BUYER-892147",
-    verified: true,
-  },
-  supplier: {
-    id: "user_seller_1",
-    email: "sales@bharatcastings.com",
-    business_name: "Bharat Precision Castings Ltd",
-    contact_person: "Rajesh Singhania",
-    designation: "Managing Director",
-    gst: "24AABCB5678B1Z2",
-    pan: "AABCB5678B",
-    mobile: "9898123456",
-    city: "Vadodara",
-    state: "Gujarat",
-    category: "Precision Metal & Foundry",
-    role: "supplier",
-    plan_tier: "business",
-    pass_id: "PSX-SUPPLIER-389102",
-    verified: true,
-  },
-};
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(() => {
@@ -205,17 +167,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(updated);
   };
 
-  const demoLogin = async (role: "buyer" | "supplier") => {
-    const creds = role === "supplier" 
-      ? { email: "sales@bharatcastings.com", pass: "Bharat@Shield2026" }
-      : { email: "procurement@apexauto.in", pass: "Apex@Shield2026" };
-    
-    const res = await login(creds.email, creds.pass, role);
-    if (!res.success) {
-      setUser(DEMO_ACCOUNTS[role] || DEMO_ACCOUNTS.buyer);
-    }
-  };
-
   return (
     <AuthContext.Provider
       value={{
@@ -225,7 +176,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         register,
         logout,
         updateUser,
-        demoLogin,
       }}
     >
       {children}
