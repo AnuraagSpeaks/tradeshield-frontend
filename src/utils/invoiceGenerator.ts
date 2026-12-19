@@ -37,7 +37,7 @@ export function generateAndDownloadGSTInvoice(data: InvoiceData) {
   const invDate = escapeHtml(data.date);
   const subRef = escapeHtml(data.subscriptionRef);
   const custName = escapeHtml(data.customerName || "Verified Business Entity");
-  const custGst = escapeHtml(data.customerGst || "07AAAAA1111A1ZA");
+  const custGst = escapeHtml(data.customerGst || "—");
   const custEmail = escapeHtml(data.customerEmail);
   const custPhone = escapeHtml(data.customerPhone);
   const custCity = escapeHtml(data.customerCity || "New Delhi, India");

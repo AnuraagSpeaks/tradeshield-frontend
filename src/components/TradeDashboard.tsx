@@ -95,26 +95,26 @@ export const TradeDashboard: React.FC<TradeDashboardProps> = ({ onOpenAuth, onNa
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
 
   // Supplier Proposal Form State
-  const [propBuyerName, setPropBuyerName] = useState("Apex Auto Components Pvt Ltd");
-  const [propBuyerSignatory, setPropBuyerSignatory] = useState("Vikram Malhotra");
-  const [propBuyerEmail, setPropBuyerEmail] = useState("procurement@apexauto.in");
-  const [propBuyerGSTIN, setPropBuyerGSTIN] = useState("27AAACA1234A1Z5");
-  const [propBuyerAddress, setPropBuyerAddress] = useState("Plot 42, MIDC Bhosari Industrial Area, Pune, Maharashtra 411026");
-  const [propItemDesc, setPropItemDesc] = useState("Supply of 10,000 Precision Cast Flanges (Grade ASTM A105) & Hydrostatic Testing");
-  const [propBaseAmount, setPropBaseAmount] = useState<number>(250000);
-  const [propDiscountPct, setPropDiscountPct] = useState<number>(20);
+  const [propBuyerName, setPropBuyerName] = useState("");
+  const [propBuyerSignatory, setPropBuyerSignatory] = useState("");
+  const [propBuyerEmail, setPropBuyerEmail] = useState("");
+  const [propBuyerGSTIN, setPropBuyerGSTIN] = useState("");
+  const [propBuyerAddress, setPropBuyerAddress] = useState("");
+  const [propItemDesc, setPropItemDesc] = useState("");
+  const [propBaseAmount, setPropBaseAmount] = useState<number>(0);
+  const [propDiscountPct, setPropDiscountPct] = useState<number>(0);
   const [propTaxPct, setPropTaxPct] = useState<number>(18);
-  const [propMilestonesSum, setPropMilestonesSum] = useState("20% Advance (QC Mill Cert) • 40% Dispatch (LR Proof) • 40% Delivery (Warehouse Signoff)");
-  const [propDeliveryTimeline, setPropDeliveryTimeline] = useState("21 Business Days");
-  const [propSpecialTerms, setPropSpecialTerms] = useState("100% Escrow Protected Trade Deal via PayShieldX Nodal Trust Account. 48hr inspection window.");
+  const [propMilestonesSum, setPropMilestonesSum] = useState("");
+  const [propDeliveryTimeline, setPropDeliveryTimeline] = useState("");
+  const [propSpecialTerms, setPropSpecialTerms] = useState("100% Escrow Protected Trade Deal via PayShieldX Nodal Trust Account.");
 
   // Submit Proof Form State (Supplier)
   const [proofModalOpen, setProofModalOpen] = useState(false);
   const [proofMilestone, setProofMilestone] = useState<Milestone | null>(null);
-  const [transporterName, setTransporterName] = useState("V-Trans Express Logistics");
-  const [lrNumber, setLrNumber] = useState("LR-VT-2026-98124");
-  const [proofUrl, setProofUrl] = useState("https://vault.payshieldx.in/proofs/dispatch_lr_98124.pdf");
-  const [dispatchNotes, setDispatchNotes] = useState("Consignment dispatched with 5,000 units inspected and sealed.");
+  const [transporterName, setTransporterName] = useState("");
+  const [lrNumber, setLrNumber] = useState("");
+  const [proofUrl, setProofUrl] = useState("");
+  const [dispatchNotes, setDispatchNotes] = useState("");
 
   // Document Viewer Modal State
   const [viewDocModalOpen, setViewDocModalOpen] = useState(false);
@@ -128,13 +128,13 @@ export const TradeDashboard: React.FC<TradeDashboardProps> = ({ onOpenAuth, onNa
   const [arbitrationModalOpen, setArbitrationModalOpen] = useState(false);
   const [verdictDispute, setVerdictDispute] = useState<Dispute | null>(null);
   const [verdictType, setVerdictType] = useState<"REFUND_BUYER" | "RELEASE_SUPPLIER" | "SPLIT_50_50">("REFUND_BUYER");
-  const [verdictNotes, setVerdictNotes] = useState("Independent technical inspection confirmed defect. Full escrow refund decreed.");
+  const [verdictNotes, setVerdictNotes] = useState("");
 
   // Double-Entry Ledger State
   const [journals, setJournals] = useState<any[]>([]);
 
-  // KYC Simulator State
-  const [kycGstInput, setKycGstInput] = useState("27AAACA1234A1Z5");
+  // KYC Verifier State
+  const [kycGstInput, setKycGstInput] = useState("");
   const [kycResult, setKycResult] = useState<{ valid: boolean; legal_name: string; trust_score: number } | null>(null);
   const [kycGstToast, setKycGstToast] = useState("");
 
@@ -219,11 +219,11 @@ export const TradeDashboard: React.FC<TradeDashboardProps> = ({ onOpenAuth, onNa
         buyer_email: propBuyerEmail,
         buyer_gstin: propBuyerGSTIN,
         buyer_address: propBuyerAddress,
-        supplier_name: user?.business_name || "Bharat Precision Castings Ltd",
-        supplier_signatory: user?.contact_person || user?.full_name || "Rajesh Singhania",
-        supplier_email: user?.email || "sales@bharatcastings.com",
-        supplier_gstin: user?.gst || "24AABCB5678B1Z2",
-        supplier_address: user ? `${user.business_name}, ${user.city || "Vadodara"}, India` : "Survey No. 118, GIDC Makarpura Industrial Estate, Vadodara, Gujarat 390010",
+        supplier_name: user?.business_name || "",
+        supplier_signatory: user?.contact_person || user?.full_name || "",
+        supplier_email: user?.email || "",
+        supplier_gstin: user?.gst || "",
+        supplier_address: user ? [user.business_name, user.city, "India"].filter(Boolean).join(", ") : "",
         item_description: propItemDesc,
         base_amount: propBaseAmount,
         discount_percent: propDiscountPct,
@@ -371,12 +371,8 @@ export const TradeDashboard: React.FC<TradeDashboardProps> = ({ onOpenAuth, onNa
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-mono">
             {user
-              ? `Logged in as ${user.role === "admin" ? "PayShield Admin" : user.business_name} (${user.city || "India"}) • Signatory: ${user.contact_person || "Authorized Signatory"} • GSTIN: ${user.gst} • Pass ID: ${user.pass_id || "PSX-ACTIVE"}`
-              : role === "ADMIN"
-              ? "Logged in as PayShield Admin (New Delhi) • Admin: Justice (Retd.) K. N. Verma"
-              : role === "BUYER"
-              ? "Logged in as Apex Auto Components Pvt Ltd (Pune) • GSTIN: 27AAACA1234A1Z5"
-              : "Logged in as Bharat Precision Castings Ltd (Vadodara) • GSTIN: 24AAACB5678B1Z2"}
+              ? `Logged in as ${user.role === "admin" ? "PayShield Admin" : (user.business_name || user.email)}${user.city ? ` (${user.city})` : ""}${user.contact_person ? ` • Signatory: ${user.contact_person}` : ""}${user.gst ? ` • GSTIN: ${user.gst}` : ""}${user.pass_id ? ` • Pass ID: ${user.pass_id}` : ""}`
+              : ""}
           </p>
         </div>
 
@@ -836,7 +832,7 @@ export const TradeDashboard: React.FC<TradeDashboardProps> = ({ onOpenAuth, onNa
                       <span className="text-[11px] text-slate-500 font-semibold uppercase tracking-wider block">Supplier Organization</span>
                       <p className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
                         <Building2 className="w-4 h-4 text-slate-400" />
-                        {p.supplier_name || "Bharat Precision Castings Ltd"}
+                        {p.supplier_name || "—"}
                         {p.supplier_gstin && <span className="text-xs font-mono text-slate-500 font-normal">({p.supplier_gstin})</span>}
                       </p>
                     </div>
@@ -1282,7 +1278,7 @@ export const TradeDashboard: React.FC<TradeDashboardProps> = ({ onOpenAuth, onNa
                   onChange={(e) => {
                     setKycGstInput(e.target.value.toUpperCase());
                   }}
-                  placeholder="E.g., 27AAACA1234A1Z5"
+                  placeholder="Enter 15-digit GSTIN"
                   className="flex-1 px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white font-mono text-xs focus:border-blue-500 focus:outline-none"
                 />
                 <button

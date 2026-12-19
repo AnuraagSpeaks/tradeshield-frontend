@@ -108,7 +108,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
 
               <div className="text-left sm:text-right font-mono space-y-0.5">
                 <div className="text-xs font-bold text-slate-900 dark:text-white">
-                  DOC NO: <span className="text-blue-600 dark:text-blue-400">{isLR ? "LR-VT-2026-98124" : isAdvanceMTC ? "MTC-2026-BPC-0089" : "QC-APEX-REC-089"}</span>
+                  DOC NO: <span className="text-blue-600 dark:text-blue-400">{milestone.id}</span>
                 </div>
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">
                   DATE: {new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
@@ -123,16 +123,12 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                   <div>
                     <span className="text-[10px] font-bold text-slate-400 uppercase font-mono">CONSIGNOR (SUPPLIER)</span>
-                    <p className="font-bold text-slate-900 dark:text-white text-sm">Bharat Precision Castings Ltd</p>
-                    <p className="text-slate-500 dark:text-slate-400">Plot 45, GIDC Industrial Estate, Makarpura, Vadodara, Gujarat</p>
-                    <p className="font-mono text-blue-600 dark:text-blue-400 font-bold mt-1">GSTIN: 24AABCB5678B1Z2</p>
+                    <p className="font-bold text-slate-900 dark:text-white text-sm">{contract?.supplier_org_name || "—"}</p>
                   </div>
 
                   <div>
                     <span className="text-[10px] font-bold text-slate-400 uppercase font-mono">CONSIGNEE (BUYER)</span>
-                    <p className="font-bold text-slate-900 dark:text-white text-sm">Apex Auto Components Pvt Ltd</p>
-                    <p className="text-slate-500 dark:text-slate-400">Gate 3, MIDC Industrial Area, Chakan, Pune, Maharashtra</p>
-                    <p className="font-mono text-emerald-600 dark:text-emerald-400 font-bold mt-1">GSTIN: 27AAACA1234A1Z5</p>
+                    <p className="font-bold text-slate-900 dark:text-white text-sm">{contract?.buyer_org_name || "—"}</p>
                   </div>
                 </div>
 
@@ -275,7 +271,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                     </span>
                   </div>
                   <p className="text-slate-600 dark:text-slate-400 text-xs">
-                    Inspected by Apex Auto Quality Control at Chakan Warehouse on CMM (Coordinate Measuring Machine) against Drawing Specification DWG-FLG-9921.
+                    {milestone.inspection_notes || "Pending quality inspection sign-off."}
                   </p>
                 </div>
               </div>

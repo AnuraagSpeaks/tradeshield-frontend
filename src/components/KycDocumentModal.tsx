@@ -267,16 +267,13 @@ export const KycDocumentModal: React.FC<KycDocumentModalProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                     <div>
                       <span className="text-[10px] font-bold text-slate-400 uppercase font-mono">CONSIGNOR (SUPPLIER)</span>
-                      <p className="font-bold text-slate-900 dark:text-white text-sm">{doc.company_name}</p>
-                      <p className="text-slate-500 dark:text-slate-400 text-xs">GIDC Industrial Estate, Makarpura, Vadodara, Gujarat</p>
-                      <p className="font-mono text-blue-600 dark:text-blue-400 font-bold mt-1 text-xs">GSTIN: {doc.gstin || "24AABCB5678B1Z2"}</p>
+                      <p className="font-bold text-slate-900 dark:text-white text-sm">{doc.company_name || "—"}</p>
+                      <p className="font-mono text-blue-600 dark:text-blue-400 font-bold mt-1 text-xs">GSTIN: {doc.gstin || "—"}</p>
                     </div>
 
                     <div>
-                      <span className="text-[10px] font-bold text-slate-400 uppercase font-mono">CONSIGNEE (BUYER)</span>
-                      <p className="font-bold text-slate-900 dark:text-white text-sm">Apex Auto Components Pvt Ltd</p>
-                      <p className="text-slate-500 dark:text-slate-400 text-xs">Gate 3, MIDC Industrial Area, Chakan, Pune, Maharashtra</p>
-                      <p className="font-mono text-emerald-600 dark:text-emerald-400 font-bold mt-1 text-xs">GSTIN: 27AAACA1234A1Z5</p>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase font-mono">DOCUMENT REFERENCE</span>
+                      <p className="font-bold text-slate-900 dark:text-white text-sm">{doc.document_no || "—"}</p>
                     </div>
                   </div>
 
@@ -359,7 +356,7 @@ export const KycDocumentModal: React.FC<KycDocumentModalProps> = ({
                       </div>
                       <div>
                         <span className="text-[10px] text-slate-400 block">GSTIN Reference</span>
-                        <span className="font-bold text-slate-800 dark:text-slate-200">{doc.gstin || "24AABCB5678B1Z2"}</span>
+                        <span className="font-bold text-slate-800 dark:text-slate-200">{doc.gstin || "—"}</span>
                       </div>
                       <div>
                         <span className="text-[10px] text-slate-400 block">Compliance Status</span>

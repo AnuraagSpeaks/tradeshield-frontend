@@ -441,7 +441,7 @@ export const PlanCheckoutModal: React.FC<PlanCheckoutModalProps> = ({
       subscriptionRef: subId || "PSX-SUB-" + Math.floor(100000 + Math.random() * 900000),
       date: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
       customerName: companyName || "Registered Business Entity",
-      customerGst: gstin || "07AAAAA1111A1ZA",
+      customerGst: gstin || "—",
       customerEmail: email || "accounts@company.com",
       customerPhone: phone || "9876543210",
       customerCity: city || "New Delhi",

@@ -191,13 +191,13 @@ export const ProposalViewerModal: React.FC<ProposalViewerModalProps> = ({
             {/* Left: To (Buyer) */}
             <div className="space-y-1">
               <span className="font-bold text-slate-500 uppercase tracking-wider text-[11px]">To,</span>
-              <p className="font-black text-sm text-slate-900">{proposal.buyer_signatory || "Vikram Malhotra"}</p>
-              <p className="font-bold text-slate-800">{proposal.buyer_name || "Apex Auto Components Pvt Ltd"}</p>
+              <p className="font-black text-sm text-slate-900">{proposal.buyer_signatory || "—"}</p>
+              <p className="font-bold text-slate-800">{proposal.buyer_name || "—"}</p>
               <p className="text-slate-600 leading-relaxed">
-                {proposal.buyer_address || "Plot 42, MIDC Bhosari Industrial Area, Pune, Maharashtra 411026"}
+                {proposal.buyer_address || "—"}
               </p>
               <p className="font-bold text-slate-900 pt-1">
-                GST : <span className="font-mono text-blue-700">{proposal.buyer_gstin || "27AAACA1234A1Z5"}</span>
+                GST : <span className="font-mono text-blue-700">{proposal.buyer_gstin || "—"}</span>
               </p>
             </div>
 
@@ -252,7 +252,7 @@ export const ProposalViewerModal: React.FC<ProposalViewerModalProps> = ({
               <div className="space-y-2 text-xs text-slate-700 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                 <div>
                   <span className="font-bold text-slate-500 text-[11px] block uppercase">Supplier</span>
-                  <span className="font-extrabold text-slate-900">{proposal.supplier_name || "Bharat Precision Castings Ltd"}</span>
+                  <span className="font-extrabold text-slate-900">{proposal.supplier_name || "—"}</span>
                   {proposal.supplier_gstin && <span className="ml-1.5 font-mono text-[11px] text-slate-600">({proposal.supplier_gstin})</span>}
                 </div>
                 <div>
@@ -292,7 +292,7 @@ export const ProposalViewerModal: React.FC<ProposalViewerModalProps> = ({
                     </p>
                     <div className="space-y-1 text-slate-600 text-[11px] bg-slate-50 p-3 rounded-lg border border-slate-200/80">
                       <div>
-                        <strong className="text-slate-800">Supplier:</strong> {proposal.supplier_name || "Bharat Precision Castings Ltd"} 
+                        <strong className="text-slate-800">Supplier:</strong> {proposal.supplier_name || "—"} 
                         {proposal.supplier_gstin && <span className="ml-1 font-mono text-slate-700">({proposal.supplier_gstin})</span>}
                       </div>
                       <div>
