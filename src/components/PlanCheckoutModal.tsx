@@ -10,7 +10,6 @@ import {
   CheckCircle2, 
   ArrowRight, 
   Download, 
-  Sparkles,
   Zap,
   AlertCircle,
   ExternalLink,
@@ -218,27 +217,6 @@ export const PlanCheckoutModal: React.FC<PlanCheckoutModalProps> = ({
     } finally {
       setIsVerifyingGst(false);
     }
-  };
-
-  const handleFillDemo = () => {
-    if (currentPlan.category === "Buyer Plan") {
-      setCompanyName("Rawat Handlooms & Textiles Ltd");
-      setContactPerson("Amit Rawat");
-      setDesignation("Head of Procurement");
-      setGstin("07AAAAA1111A1ZA");
-      setEmail("procurement@rawathandlooms.in");
-      setPhone("9876543210");
-      setCity("New Delhi");
-    } else {
-      setCompanyName("Bharat Precision Castings Ltd");
-      setContactPerson("Rajesh Singhania");
-      setDesignation("Managing Director");
-      setGstin("24AABCB5678B1Z2");
-      setEmail("sales@bharatcastings.com");
-      setPhone("9898123456");
-      setCity("Vadodara");
-    }
-    setErrorMsg("");
   };
 
   const handleProceedToPayment = async (e: React.FormEvent) => {
@@ -529,13 +507,6 @@ export const PlanCheckoutModal: React.FC<PlanCheckoutModalProps> = ({
                   <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase font-mono tracking-wider">
                     Business Details for KYC & Tax Invoice
                   </h4>
-                  <button
-                    type="button"
-                    onClick={handleFillDemo}
-                    className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer flex items-center gap-1"
-                  >
-                    <Sparkles className="w-3 h-3" /> Auto-fill Sample Data
-                  </button>
                 </div>
 
                 {errorMsg && (
@@ -553,7 +524,7 @@ export const PlanCheckoutModal: React.FC<PlanCheckoutModalProps> = ({
                       required
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
-                      placeholder="E.g., Rawat Handlooms Ltd"
+                      placeholder="Enter registered firm name"
                       className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-xs focus:border-blue-500 focus:outline-none"
                     />
                   </div>
@@ -568,7 +539,7 @@ export const PlanCheckoutModal: React.FC<PlanCheckoutModalProps> = ({
                         type="text"
                         value={gstin}
                         onChange={(e) => setGstin(e.target.value.toUpperCase())}
-                        placeholder="E.g., 07AAAAA1111A1ZA"
+                        placeholder="Enter 15-digit GSTIN"
                         className="flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white font-mono text-xs focus:border-blue-500 focus:outline-none uppercase"
                       />
                       <button
@@ -607,7 +578,7 @@ export const PlanCheckoutModal: React.FC<PlanCheckoutModalProps> = ({
                       type="text"
                       value={contactPerson}
                       onChange={(e) => setContactPerson(e.target.value)}
-                      placeholder="E.g., Amit Rawat"
+                      placeholder="Enter full name"
                       className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-xs focus:border-blue-500 focus:outline-none"
                     />
                   </div>
@@ -619,7 +590,7 @@ export const PlanCheckoutModal: React.FC<PlanCheckoutModalProps> = ({
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="E.g., accounts@company.com"
+                      placeholder="Enter official business email"
                       className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-xs focus:border-blue-500 focus:outline-none"
                     />
                   </div>
@@ -632,7 +603,7 @@ export const PlanCheckoutModal: React.FC<PlanCheckoutModalProps> = ({
                       pattern="[0-9]{10}"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="E.g., 9876543210"
+                      placeholder="Enter 10-digit mobile number"
                       className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white font-mono text-xs focus:border-blue-500 focus:outline-none"
                     />
                   </div>
