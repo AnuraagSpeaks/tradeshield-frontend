@@ -137,29 +137,65 @@ export const AdminExecutiveDashboard: React.FC = () => {
     loadAllData();
   };
 
-  // Filtered lists
-  const filteredBuyers = buyers.filter((b) => {
-    const matchesSearch = 
-      b.name.toLowerCase().includes(buyerSearch.toLowerCase()) ||
-      b.company_name.toLowerCase().includes(buyerSearch.toLowerCase()) ||
-      b.buyer_id.toLowerCase().includes(buyerSearch.toLowerCase()) ||
-      b.gstin.toLowerCase().includes(buyerSearch.toLowerCase()) ||
-      b.mobile.includes(buyerSearch);
-    const matchesKyc = buyerKycFilter === "ALL" || b.kyc_status.toUpperCase() === buyerKycFilter.toUpperCase();
-    return matchesSearch && matchesKyc;
-  });
+  const formatDateParts = (value?: string): { date: string; time: string } | null => {
+    if (!value) return null;
+    const d = new Date(value);
+    if (isNaN(d.getTime()) || d.getFullYear() <= 1970) return null;
+    return {
+      date: d.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        timeZone: "Asia/Kolkata",
+      }),
+      time: d.toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+        timeZone: "Asia/Kolkata",
+      }),
+    };
+  };
 
-  const filteredSuppliers = suppliers.filter((s) => {
-    const matchesSearch = 
-      s.company_name.toLowerCase().includes(supplierSearch.toLowerCase()) ||
-      s.contact_person.toLowerCase().includes(supplierSearch.toLowerCase()) ||
-      s.supplier_id.toLowerCase().includes(supplierSearch.toLowerCase()) ||
-      s.gstin.toLowerCase().includes(supplierSearch.toLowerCase()) ||
-      s.mobile.includes(supplierSearch);
-    const matchesPlan = supplierPlanFilter === "ALL" || s.supplier_plan.toLowerCase().includes(supplierPlanFilter.toLowerCase());
-    const matchesKyc = supplierKycFilter === "ALL" || s.verification_status.toUpperCase() === supplierKycFilter.toUpperCase();
-    return matchesSearch && matchesPlan && matchesKyc;
-  });
+  const formatExpiryDate = (value?: string): string => {
+    if (!value) return "—";
+    const d = new Date(value);
+    if (isNaN(d.getTime()) || d.getFullYear() <= 1970) return "—";
+    return d.toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      timeZone: "Asia/Kolkata",
+    });
+  };
+
+  // Filtered lists (newest registration first)
+  const filteredBuyers = buyers
+    .filter((b) => {
+      const matchesSearch = 
+        b.name.toLowerCase().includes(buyerSearch.toLowerCase()) ||
+        b.company_name.toLowerCase().includes(buyerSearch.toLowerCase()) ||
+        b.buyer_id.toLowerCase().includes(buyerSearch.toLowerCase()) ||
+        b.gstin.toLowerCase().includes(buyerSearch.toLowerCase()) ||
+        b.mobile.includes(buyerSearch);
+      const matchesKyc = buyerKycFilter === "ALL" || b.kyc_status.toUpperCase() === buyerKycFilter.toUpperCase();
+      return matchesSearch && matchesKyc;
+    })
+    .sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
+
+  const filteredSuppliers = suppliers
+    .filter((s) => {
+      const matchesSearch = 
+        s.company_name.toLowerCase().includes(supplierSearch.toLowerCase()) ||
+        s.contact_person.toLowerCase().includes(supplierSearch.toLowerCase()) ||
+        s.supplier_id.toLowerCase().includes(supplierSearch.toLowerCase()) ||
+        s.gstin.toLowerCase().includes(supplierSearch.toLowerCase()) ||
+        s.mobile.includes(supplierSearch);
+      const matchesPlan = supplierPlanFilter === "ALL" || s.supplier_plan.toLowerCase().includes(supplierPlanFilter.toLowerCase());
+      const matchesKyc = supplierKycFilter === "ALL" || s.verification_status.toUpperCase() === supplierKycFilter.toUpperCase();
+      return matchesSearch && matchesPlan && matchesKyc;
+    })
+    .sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
 
   return (
     <div className="space-y-8 animate-in fade-in duration-200">
@@ -581,6 +617,7 @@ export const AdminExecutiveDashboard: React.FC = () => {
                     <th className="p-4">Company & Signatory</th>
                     <th className="p-4">Contact Info</th>
                     <th className="p-4">GSTIN & PAN</th>
+                    <th className="p-4">Registered</th>
                     <th className="p-4">PAN / KYC Status</th>
                     <th className="p-4">Deals Done</th>
                     <th className="p-4">Disputes</th>
@@ -604,7 +641,20 @@ export const AdminExecutiveDashboard: React.FC = () => {
                       </td>
                       <td className="p-4 font-mono text-[11px] space-y-0.5">
                         <div className="font-bold text-slate-900 dark:text-white">{b.gstin}</div>
-                        <div className="text-slate-500">PAN: {b.pan}</div>
+                        <div className="text-slate-500">PAN: {b.pan || "—"}</div>
+                      </td>
+                      <td className="p-4 font-mono text-[11px] whitespace-nowrap">
+                        {(() => {
+                          const dt = formatDateParts(b.created_at);
+                          return dt ? (
+                            <>
+                              <div className="font-semibold text-slate-900 dark:text-slate-200">{dt.date}</div>
+                              <div className="text-[10px] text-slate-500">{dt.time}</div>
+                            </>
+                          ) : (
+                            <span className="text-slate-400">—</span>
+                          );
+                        })()}
                       </td>
                       <td className="p-4">
                         <span className={"px-2.5 py-1 rounded-full text-[10px] font-mono font-bold " + (
@@ -656,6 +706,14 @@ export const AdminExecutiveDashboard: React.FC = () => {
                     <h3 className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">
                       {selectedBuyer.company_name}
                     </h3>
+                    {(() => {
+                      const dt = formatDateParts(selectedBuyer.created_at);
+                      return dt ? (
+                        <p className="text-[11px] font-mono text-slate-500 mt-1">
+                          Registered On: <strong className="text-slate-700 dark:text-slate-300">{dt.date}, {dt.time} IST</strong>
+                        </p>
+                      ) : null;
+                    })()}
                   </div>
                   <button
                     onClick={() => setSelectedBuyer(null)}
@@ -866,6 +924,7 @@ export const AdminExecutiveDashboard: React.FC = () => {
                     <th className="p-4">Supplier ID</th>
                     <th className="p-4">Company & Contact</th>
                     <th className="p-4">GSTIN & PAN</th>
+                    <th className="p-4">Registered</th>
                     <th className="p-4">Active Plan</th>
                     <th className="p-4">Plan Expiry</th>
                     <th className="p-4">KYC Status</th>
@@ -886,15 +945,28 @@ export const AdminExecutiveDashboard: React.FC = () => {
                       </td>
                       <td className="p-4 font-mono text-[11px] space-y-0.5">
                         <div className="font-bold text-slate-900 dark:text-white">{s.gstin}</div>
-                        <div className="text-slate-500">PAN: {s.pan}</div>
+                        <div className="text-slate-500">PAN: {s.pan || "—"}</div>
                       </td>
-                      <td className="p-4">
-                        <span className="px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400 font-mono font-bold text-[10px]">
+                      <td className="p-4 font-mono text-[11px] whitespace-nowrap">
+                        {(() => {
+                          const dt = formatDateParts(s.created_at);
+                          return dt ? (
+                            <>
+                              <div className="font-semibold text-slate-900 dark:text-slate-200">{dt.date}</div>
+                              <div className="text-[10px] text-slate-500">{dt.time}</div>
+                            </>
+                          ) : (
+                            <span className="text-slate-400">—</span>
+                          );
+                        })()}
+                      </td>
+                      <td className="p-4 whitespace-nowrap">
+                        <span className="px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400 font-mono font-bold text-[10px] whitespace-nowrap">
                           {s.supplier_plan}
                         </span>
                       </td>
-                      <td className="p-4 font-mono text-[11px] text-slate-600 dark:text-slate-400">
-                        {new Date(s.plan_expiry).toLocaleDateString()}
+                      <td className="p-4 font-mono text-[11px] text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                        {formatExpiryDate(s.plan_expiry)}
                       </td>
                       <td className="p-4">
                         <span className={"px-2.5 py-1 rounded-full text-[10px] font-mono font-bold " + (
@@ -911,8 +983,16 @@ export const AdminExecutiveDashboard: React.FC = () => {
                         <span className="font-bold">{s.total_proposals}</span> ({s.accepted_proposals} accepted)
                       </td>
                       <td className="p-4 font-mono text-[11px]">
-                        <div className="text-slate-900 dark:text-white font-bold">{s.settlement_info.bank_name}</div>
-                        <div className="text-emerald-600 dark:text-emerald-400 text-[10px]">✓ Penny-Drop Verified</div>
+                        {s.settlement_info.bank_name ? (
+                          <div className="text-slate-900 dark:text-white font-bold">{s.settlement_info.bank_name}</div>
+                        ) : (
+                          <div className="text-slate-400">Not added</div>
+                        )}
+                        {s.settlement_info.is_penny_dropped ? (
+                          <div className="text-emerald-600 dark:text-emerald-400 text-[10px]">✓ Penny-Drop Verified</div>
+                        ) : (
+                          <div className="text-amber-600 dark:text-amber-400 text-[10px]">Pending verification</div>
+                        )}
                       </td>
                       <td className="p-4 text-right">
                         <button
@@ -949,7 +1029,7 @@ export const AdminExecutiveDashboard: React.FC = () => {
                     </h3>
                     <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 font-mono mt-1">
                       <span>GSTIN: <strong className="text-slate-800 dark:text-slate-200">{selectedSupplier.gstin}</strong></span>
-                      <span>PAN: <strong className="text-slate-800 dark:text-slate-200">{selectedSupplier.pan}</strong></span>
+                      <span>PAN: <strong className="text-slate-800 dark:text-slate-200">{selectedSupplier.pan || "—"}</strong></span>
                       <button
                         type="button"
                         onClick={() => {
@@ -961,6 +1041,19 @@ export const AdminExecutiveDashboard: React.FC = () => {
                       >
                         <ExternalLink className="w-3 h-3" /> Verify on services.gst.gov.in ↗
                       </button>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono text-slate-500 mt-1.5">
+                      {(() => {
+                        const dt = formatDateParts(selectedSupplier.created_at);
+                        return dt ? (
+                          <span>
+                            Registered: <strong className="text-slate-700 dark:text-slate-300">{dt.date}, {dt.time} IST</strong>
+                          </span>
+                        ) : null;
+                      })()}
+                      <span>
+                        Plan Expiry: <strong className="text-slate-700 dark:text-slate-300">{formatExpiryDate(selectedSupplier.plan_expiry)}</strong>
+                      </span>
                     </div>
                   </div>
                   <button
